@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { changePasswordSchema, loginSchema, signupSchema } from '../../shared/schemas.ts';
@@ -49,8 +50,10 @@ export function authRoutes(db: Database, limited: boolean): Router {
     const hash = await hashPassword(input.password); // slow on purpose, so kept outside the transaction
     await signIn(res, await db.asSystem((tx) => signUp(tx, input, hash)));
   });
-  // Ten wrong passwords for each visitor, and thirty for each account in case someone fakes many addresses.
-  const account = (req: Request) => String((req.body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
+  // Ten wrong passwords for each visitor, and thirty for each account in case someone fakes many addresses. Reaching
+  // the second also keeps the owner from logging in for up to 15 minutes, though not from a session they already have.
+  const account = (req: Request) =>
+    createHash('sha256').update(String((req.body as { email?: unknown } | undefined)?.email).trim().toLowerCase()).digest('base64');
   router.post('/login', limit(10, true), limit(30, true, account), async (req, res) => {
     const input = parse(loginSchema, req.body);
     await signIn(res, await db.asSystem((tx) => verifyLogin(tx, input)));
