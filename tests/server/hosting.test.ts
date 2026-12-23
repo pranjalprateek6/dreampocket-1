@@ -74,12 +74,17 @@ describe('on a public site', () => {
     const db = await testDatabase();
     config.trustProxy = true;
     const server = await listen(createApp(db));
-    const attempt = (visitor: string) =>
+    const attempt = (visitor: string, email = config.demo.email) =>
       request(server).post('/api/auth/login').agent(reuse).set('X-Requested-With', 'dreampocket').set('X-Forwarded-For', `${visitor}, 172.70.1.1, 10.0.0.1`)
-        .send({ email: config.demo.email, password: 'wrong' }).then((r) => r.status);
+        .send({ email, password: 'wrong' }).then((r) => r.status);
     for (let i = 0; i < 10; i++) expect(await attempt('203.0.113.5')).toBe(401);
     expect(await attempt('203.0.113.5')).toBe(429);
     expect(await attempt('203.0.113.6')).toBe(401);
+
+    // Someone who changes address every time still gets only thirty tries at one account.
+    for (let i = 11; i < 30; i++) expect(await attempt(`198.51.100.${i}`)).toBe(401);
+    expect(await attempt('198.51.100.99', ` ${config.demo.email.toUpperCase()} `)).toBe(429);
+    expect(await attempt('198.51.100.99', 'someone.else@example.test')).toBe(401);
     server.close();
     await db.close();
   });

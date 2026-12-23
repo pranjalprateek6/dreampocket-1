@@ -1,4 +1,4 @@
-import { Router, type RequestHandler, type Response } from 'express';
+import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { changePasswordSchema, loginSchema, signupSchema } from '../../shared/schemas.ts';
 import { config } from '../config.ts';
@@ -27,10 +27,10 @@ export const loadSession = (db: Database): RequestHandler => async (req, _res, n
 
 export function authRoutes(db: Database, limited: boolean): Router {
   const router = Router();
-  const limit = (max: number, skipSuccessfulRequests: boolean): RequestHandler =>
+  const limit = (max: number, skipSuccessfulRequests: boolean, keyGenerator?: (req: Request) => string): RequestHandler =>
     limited
       ? rateLimit({
-          windowMs: 15 * 60_000, limit: max, skipSuccessfulRequests, standardHeaders: true, legacyHeaders: false,
+          windowMs: 15 * 60_000, limit: max, skipSuccessfulRequests, ...(keyGenerator && { keyGenerator }), standardHeaders: true, legacyHeaders: false,
           validate: { trustProxy: false }, // TRUST_PROXY=all is a deliberate choice, explained in server/config.ts
           handler: (_req, _res, next) => next(new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait 15 minutes and try again.')),
         })
@@ -49,7 +49,9 @@ export function authRoutes(db: Database, limited: boolean): Router {
     const hash = await hashPassword(input.password); // slow on purpose, so kept outside the transaction
     await signIn(res, await db.asSystem((tx) => signUp(tx, input, hash)));
   });
-  router.post('/login', limit(10, true), async (req, res) => {
+  // Ten wrong passwords for each visitor, and thirty for each account in case someone fakes many addresses.
+  const account = (req: Request) => String((req.body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
+  router.post('/login', limit(10, true), limit(30, true, account), async (req, res) => {
     const input = parse(loginSchema, req.body);
     await signIn(res, await db.asSystem((tx) => verifyLogin(tx, input)));
   });
