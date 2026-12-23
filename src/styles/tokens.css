@@ -1,0 +1,79 @@
+/*
+ * Colour tokens. Components use these names and never a raw colour.
+ *
+ *   Shell     the brand navy in dark; white with cool greys in light
+ *   Accent    brand emerald #20c997 for the one main action, the current page and money gained
+ *   Fields    ten colours, one per pocket. Each carries its own ink, and the objects standing on
+ *             them are painted in a contrasting colour, as a saree's border contrasts with its body
+ *
+ * tests/ui/contrast.test.ts measures every pairing below against WCAG 2.2.
+ */
+
+:root,
+[data-theme='dark'] {
+  --ground: #080f1c;
+  --surface: #111c2d;
+  --raised: #1c2b42;
+  --line: #26364b;
+  --field-line: #6b7d96;
+
+  --ink: #ffffff;
+  --muted: #a0adbd;
+
+  --accent: #20c997; /* the main action */
+  --accent-hover: #45d9ae;
+  --on-accent: #04170f;
+  --accent-ink: #20c997; /* the accent as text, focus ring or icon */
+  --accent-bar: #20c997; /* the accent as a progress fill */
+
+  --button: #1c2b42;
+  --button-hover: #26364b;
+
+  --coin: #fbbf24;
+  --warn: #fbbf24;
+  --danger: #ff9592;
+  --danger-solid: #c1272d;
+  --on-danger: #ffffff;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --ground: #ffffff;
+  --surface: #f2f5f9;
+  --raised: #e6ebf2;
+  --line: #d9e0ea;
+  --field-line: #76869b;
+
+  --ink: #0b1525;
+  --muted: #4a5769;
+
+  --accent: #20c997;
+  --accent-hover: #17b887;
+  --on-accent: #04170f;
+  --accent-ink: #06694b;
+  --accent-bar: #099268;
+
+  --button: #e6ebf2;
+  --button-hover: #d9e0ea;
+
+  --coin: #b45309;
+  --warn: #92500a;
+  --danger: #c1272d;
+  --danger-solid: #c1272d;
+  --on-danger: #ffffff;
+  color-scheme: light;
+}
+
+/* A field, the ink that reads on it, its quieter ink, and the tint its controls sit on. The same in both themes. */
+[data-tone='ultramarine'] { --tone: #2b45e6; --tone-ink: #ffffff; --tone-muted: #d5daff; --tone-tint: #1f35bd; }
+[data-tone='sea'] { --tone: #066f6c; --tone-ink: #ffffff; --tone-muted: #cfe9e7; --tone-tint: #045855; }
+[data-tone='plum'] { --tone: #6e1f5c; --tone-ink: #ffffff; --tone-muted: #e6cfe0; --tone-tint: #571648; }
+[data-tone='forest'] { --tone: #0b5b46; --tone-ink: #ffffff; --tone-muted: #c4ddd5; --tone-tint: #084837; }
+[data-tone='coral'] { --tone: #f4633f; --tone-ink: #2b0a03; --tone-muted: #44150a; --tone-tint: #ff8a6b; }
+[data-tone='marigold'] { --tone: #ffb31f; --tone-ink: #331f00; --tone-muted: #5e3d05; --tone-tint: #ffca61; }
+[data-tone='blush'] { --tone: #f7afc0; --tone-ink: #4a0a22; --tone-muted: #702a43; --tone-tint: #fcccd7; }
+[data-tone='lilac'] { --tone: #b5a5f8; --tone-ink: #1f1250; --tone-muted: #3d2f73; --tone-tint: #cdc2fb; }
+[data-tone='sky'] { --tone: #8fcbf3; --tone-ink: #0b2747; --tone-muted: #28496b; --tone-tint: #b3dcf8; }
+[data-tone='pista'] { --tone: #b9da9c; --tone-ink: #16330f; --tone-muted: #36532b; --tone-tint: #cfe7ba; }
+/* DreamCoins stand on the brand navy. */
+[data-tone='ink'] { --tone: #111c2d; --tone-ink: #ffffff; --tone-muted: #a0adbd; --tone-tint: #1c2b42; }

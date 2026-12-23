@@ -1,0 +1,16 @@
+node_modules
+dist
+*.tsbuildinfo
+playwright-report
+test-results
+*.log
+
+# Your data and your settings
+.data
+.env
+.env.*
+!.env.example
+
+# Tools
+__pycache__
+scripts/objects/out

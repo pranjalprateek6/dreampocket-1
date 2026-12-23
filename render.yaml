@@ -1,0 +1,31 @@
+# Render reads this file to create the website. Guide: docs/RENDER.md
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: dreampocket
+    runtime: node
+    plan: free
+    region: singapore # the closest to India. Create the database in Singapore too.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass # new code goes live only after the GitHub checks pass
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_SSL
+        value: "true"
+      - key: TRUST_PROXY # Render puts the visitor's own address first
+        value: all
+      # Render asks for the next three when you create the site. They are never stored in this repository.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL_CA
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      # Render invents this one. Read it on the site's Environment page.
+      - key: ADMIN_PASSWORD
+        generateValue: true

@@ -1,0 +1,243 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@config '../../tailwind.config.ts';
+@import './tokens.css';
+
+@layer base {
+  /* A grid with no columns would otherwise grow to fit its longest line and push phones sideways. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html {
+    background: var(--ground);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--field-line) transparent;
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply font-sans text-ink antialiased;
+    font-size: 17px;
+    line-height: 1.45;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  button:not(:disabled),
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
+  :focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 3px;
+  }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+}
+
+/* Figures keep one width, so a changing amount does not make its neighbours jump. */
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The headline voice: bold, a little wide, set close. */
+@utility loud {
+  font-weight: 700;
+  font-stretch: 110%;
+  letter-spacing: -0.032em;
+  line-height: 0.94;
+}
+@utility firm {
+  font-weight: 650;
+  font-stretch: 104%;
+  letter-spacing: -0.016em;
+  line-height: 1.12;
+}
+
+/* A field of a pocket's colour. Everything inside inherits inks and controls that read on it. */
+@utility field {
+  background-color: var(--tone);
+  color: var(--ink);
+  --ink: var(--tone-ink);
+  --muted: var(--tone-muted);
+  --ground: var(--tone);
+  --surface: var(--tone-tint);
+  --raised: var(--tone-tint);
+  --line: color-mix(in srgb, var(--tone-ink) 26%, var(--tone));
+  --field-line: var(--tone-ink);
+  --accent: var(--tone-ink);
+  --accent-hover: color-mix(in srgb, var(--tone-ink) 86%, var(--tone));
+  --on-accent: var(--tone);
+  --accent-ink: var(--tone-ink);
+  --accent-bar: var(--tone-ink);
+  --coin: var(--tone-ink);
+  --warn: var(--tone-ink);
+  --danger: var(--tone-ink);
+  --logo-top: color-mix(in srgb, var(--tone-ink) 42%, var(--tone));
+  --logo-fill: var(--tone-ink);
+  --button: var(--tone-tint);
+  --button-hover: color-mix(in srgb, var(--tone-ink) 10%, var(--tone-tint));
+}
+
+/* Bare plaster is dimmed on the dark shell, where full white would glare. */
+@utility dark-plaster {
+  [data-theme='dark'] & { filter: brightness(0.82); }
+}
+
+/* Runs a block to both edges of the window, whatever column it sits in. */
+@utility bleed {
+  width: 100vw;
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
+/* Lifts a resting object a little when its link is pointed at. */
+@utility lifts {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @media (hover: hover) {
+    a:hover &, button:hover & { transform: translateY(-2.5%) scale(1.02); }
+  }
+}
+
+@utility control {
+  @apply w-full rounded-control bg-surface px-4 text-ink;
+  min-height: 54px;
+  font-size: 17px;
+  border: 1.5px solid var(--field-line);
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+  &:hover:not(:disabled) { border-color: var(--ink); }
+  &:focus { outline: none; border-color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+  &[aria-invalid='true'] { border-color: var(--danger); }
+  &[aria-invalid='true']:focus { box-shadow: inset 0 0 0 1px var(--danger); }
+  &:disabled { opacity: 0.6; }
+}
+/* The browser's own arrow sits hard against the edge, so the select draws one on the padding line. */
+select.control {
+  appearance: none;
+  padding-inline-end: 44px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%);
+  background-position: right 22px center, right 16px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+select.control option { background: var(--surface); color: var(--ink); }
+
+/* Money typed at the size it matters. */
+@utility amount-input {
+  @apply loud num;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent-ink);
+  border: 0;
+  padding: 0.08em 0;
+  &:focus { outline: none; }
+  &::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+}
+
+/* The slider that fills a dream on the welcome page. */
+input[type='range'].saver {
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  cursor: grab;
+  &:active { cursor: grabbing; }
+  &::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(to right, var(--ink) var(--at), var(--tone-tint) var(--at)); }
+  &::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(to right, var(--ink) var(--at), var(--tone-tint) var(--at)); }
+  &::-webkit-slider-thumb { appearance: none; width: 40px; height: 40px; margin-top: -14px; border-radius: 50%; background: var(--ink); border: 10px solid var(--ink); box-shadow: inset 0 0 0 10px var(--tone); transition: scale 0.15s ease-out; }
+  &::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--tone); border: 10px solid var(--ink); }
+  &:active::-webkit-slider-thumb { scale: 1.12; }
+}
+
+/* Bottom sheet on phones, centred dialog on larger screens. */
+dialog.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: 94dvh;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px 32px 0 0;
+  background: var(--ground);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.18s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+dialog.sheet[open] {
+  opacity: 1;
+  transform: none;
+  @starting-style { opacity: 0; transform: translateY(40px); }
+}
+dialog.sheet::backdrop {
+  background: rgb(3 8 16 / 0);
+  transition: background 0.3s ease, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(3 8 16 / 0.72);
+  @starting-style { background: rgb(3 8 16 / 0); }
+}
+[data-theme='dark'] dialog.sheet { background: var(--surface); --surface: #0b1423; }
+@media (min-width: 640px) {
+  dialog.sheet {
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    max-width: 500px;
+    border-radius: 32px;
+  }
+}
+
+/* Messages: the icon carries the outcome, the words stay in the text colour. */
+[data-sonner-toast] {
+  --width: 380px;
+  gap: 12px !important;
+  padding: 16px 20px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: var(--ink) !important;
+  color: var(--ground) !important;
+  font: 550 16px/1.35 'Anek Latin Variable', system-ui, sans-serif !important;
+  box-shadow: 0 18px 40px -16px rgb(3 8 16 / 0.5) !important;
+}
+
+/* A new page fades in, unless a pocket is growing into it. */
+.page-enter { animation: appear 0.25s ease-out; }
+[data-morph] .page-enter { animation: none; }
+
+/* A poster growing into its page. Only the pocket being opened carries these names. */
+::view-transition-group(pocket-field), ::view-transition-group(pocket-object) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+
+@keyframes fill-up {
+  from { transform: translateY(100%); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes shimmer {
+  50% { opacity: 0.5; }
+}
+@keyframes load-line {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
